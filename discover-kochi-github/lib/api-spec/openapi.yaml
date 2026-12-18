@@ -1,0 +1,616 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Replit sign-in and session status
+  - name: storage
+    description: Protected upload and object delivery
+  - name: places
+    description: Public place discovery and reviews
+  - name: admin
+    description: Admin-only place and content management
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /auth/user:
+    get:
+      operationId: getCurrentAuthUser
+      tags: [auth]
+      summary: Get the current signed-in user
+      responses:
+        "200":
+          description: Authentication state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentUserEnvelope"
+  /login:
+    get:
+      operationId: beginBrowserLogin
+      tags: [auth]
+      summary: Start Replit sign-in
+      parameters:
+        - name: returnTo
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Redirect to the OIDC provider
+  /callback:
+    get:
+      operationId: handleBrowserLoginCallback
+      tags: [auth]
+      summary: Complete Replit sign-in
+      responses:
+        "302":
+          description: Redirect back to the application
+  /logout:
+    get:
+      operationId: logoutBrowserSession
+      tags: [auth]
+      summary: Sign out the current user
+      parameters:
+        - name: returnTo
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Redirect after signing out
+  /mobile-auth/token-exchange:
+    post:
+      operationId: exchangeMobileAuthorizationCode
+      tags: [auth]
+      summary: Exchange a mobile authorization code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MobileCodeExchangeInput"
+      responses:
+        "200":
+          description: Mobile session token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MobileCodeExchangeResult"
+        "400":
+          description: Invalid authorization code data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /mobile-auth/logout:
+    post:
+      operationId: logoutMobileSession
+      tags: [auth]
+      summary: End a mobile session
+      responses:
+        "200":
+          description: Session ended
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MobileSessionCloseResult"
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [storage]
+      summary: Create an authenticated image upload URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadMetadataInput"
+      responses:
+        "200":
+          description: Temporary upload URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadMetadataResult"
+        "400":
+          description: Invalid image metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Sign-in required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /storage/objects/{objectPath}:
+    get:
+      operationId: getReviewPhoto
+      tags: [storage]
+      summary: Read a review image when its visibility permits
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Image content
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+        "403":
+          description: Image is not visible to this user
+        "404":
+          description: Image not found
+  /places:
+    get:
+      operationId: listPlaces
+      tags: [places]
+      summary: List active Kochi places
+      responses:
+        "200":
+          description: Places with aggregate ratings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlaceSummary"
+  /places/{id}:
+    get:
+      operationId: getPlace
+      tags: [places]
+      summary: Get a place and its published reviews
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Place detail and reviews
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlaceDetail"
+        "404":
+          description: Place not found
+  /places/{id}/reviews:
+    post:
+      operationId: createPlaceReview
+      tags: [places]
+      summary: Publish a signed-in member review
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Review published immediately
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+        "401":
+          description: Sign-in required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "409":
+          description: This user already reviewed this place
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /admin/places:
+    get:
+      operationId: listAdminPlaces
+      tags: [admin]
+      summary: List active and removed places for admins
+      responses:
+        "200":
+          description: Place records for validity checks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminPlace"
+        "403":
+          description: Admin access required
+  /admin/places/{id}:
+    patch:
+      operationId: updateAdminPlace
+      tags: [admin]
+      summary: Edit a place record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlaceUpdate"
+      responses:
+        "200":
+          description: Updated place
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminPlace"
+        "403":
+          description: Admin access required
+        "404":
+          description: Place not found
+    delete:
+      operationId: removeAdminPlace
+      tags: [admin]
+      summary: Remove a place from public discovery
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Place removed from the public directory
+        "403":
+          description: Admin access required
+        "404":
+          description: Place not found
+  /admin/places/{id}/verification:
+    patch:
+      operationId: verifyAdminPlace
+      tags: [admin]
+      summary: Mark a place as checked or unchecked
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerificationInput"
+      responses:
+        "200":
+          description: Updated verification state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminPlace"
+        "403":
+          description: Admin access required
+  /admin/reviews:
+    get:
+      operationId: listAdminReviews
+      tags: [admin]
+      summary: List published reviews and photos for review
+      responses:
+        "200":
+          description: Reviews across all places
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminReview"
+        "403":
+          description: Admin access required
+  /admin/reviews/{id}:
+    patch:
+      operationId: moderateAdminReview
+      tags: [admin]
+      summary: Mark, hide, or remove a review
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewModerationInput"
+      responses:
+        "200":
+          description: Updated review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminReview"
+        "403":
+          description: Admin access required
+        "404":
+          description: Review not found
+  /admin/review-photos/{id}:
+    delete:
+      operationId: removeAdminReviewPhoto
+      tags: [admin]
+      summary: Remove a photo from a review
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Photo removed
+        "403":
+          description: Admin access required
+        "404":
+          description: Photo not found
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    AuthUser:
+      type: object
+      required: [id, email, firstName, lastName, profileImageUrl]
+      properties:
+        id: { type: string }
+        email: { type: [string, "null"], format: email }
+        firstName: { type: [string, "null"] }
+        lastName: { type: [string, "null"] }
+        profileImageUrl: { type: [string, "null"], format: uri }
+        isAdmin: { type: boolean }
+    CurrentUserEnvelope:
+      type: object
+      required: [user]
+      properties:
+        user:
+          oneOf:
+            - $ref: "#/components/schemas/AuthUser"
+            - type: "null"
+    UploadMetadataInput:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name: { type: string, minLength: 1 }
+        size: { type: integer, minimum: 1, maximum: 5242880 }
+        contentType:
+          type: string
+          enum: [image/jpeg, image/png, image/webp]
+    UploadMetadataResult:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL: { type: string, format: uri }
+        objectPath: { type: string }
+        metadata:
+          $ref: "#/components/schemas/UploadMetadataInput"
+    MobileCodeExchangeInput:
+      type: object
+      required: [code, code_verifier, redirect_uri, state]
+      properties:
+        code: { type: string }
+        code_verifier: { type: string }
+        redirect_uri: { type: string, format: uri }
+        state: { type: string }
+        nonce: { type: [string, "null"] }
+    MobileCodeExchangeResult:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string }
+    MobileSessionCloseResult:
+      type: object
+      required: [success]
+      properties:
+        success: { type: boolean }
+    PlaceTip:
+      type: object
+      required: [title, text]
+      properties:
+        title: { type: string }
+        text: { type: string }
+    Place:
+      type: object
+      required:
+        - id
+        - name
+        - area
+        - headline
+        - categories
+        - budget
+        - description
+        - hours
+        - bestTime
+        - entryFee
+        - gettingThere
+        - thingsToDo
+        - latitude
+        - longitude
+        - image
+        - isSample
+        - isActive
+      properties:
+        id: { type: string }
+        name: { type: string }
+        area: { type: string }
+        headline: { type: string }
+        categories:
+          type: array
+          items: { type: string }
+        budget: { type: string }
+        description: { type: string }
+        hours: { type: string }
+        bestTime: { type: string }
+        entryFee: { type: string }
+        gettingThere: { type: string }
+        thingsToDo:
+          type: array
+          items: { $ref: "#/components/schemas/PlaceTip" }
+        latitude: { type: number }
+        longitude: { type: number }
+        image: { type: string }
+        imagePosition: { type: [string, "null"] }
+        isSample: { type: boolean }
+        isActive: { type: boolean }
+        verifiedAt: { type: [string, "null"], format: date-time }
+    PlaceSummary:
+      allOf:
+        - $ref: "#/components/schemas/Place"
+        - type: object
+          required: [averageRating, reviewCount]
+          properties:
+            averageRating: { type: [number, "null"] }
+            reviewCount: { type: integer }
+    ReviewPhoto:
+      type: object
+      required: [id, objectPath, contentType, sizeBytes, displayOrder]
+      properties:
+        id: { type: string, format: uuid }
+        objectPath: { type: string }
+        contentType: { type: string }
+        sizeBytes: { type: integer }
+        displayOrder: { type: integer }
+    Review:
+      type: object
+      required:
+        - id
+        - placeId
+        - authorName
+        - rating
+        - body
+        - visibility
+        - photos
+        - createdAt
+      properties:
+        id: { type: string, format: uuid }
+        placeId: { type: string }
+        placeName: { type: [string, "null"] }
+        authorName: { type: string }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        body: { type: string }
+        visibility: { type: string, enum: [published, hidden, removed] }
+        checkedAt: { type: [string, "null"], format: date-time }
+        photos:
+          type: array
+          items: { $ref: "#/components/schemas/ReviewPhoto" }
+        createdAt: { type: string, format: date-time }
+    PlaceDetail:
+      type: object
+      required: [place, averageRating, reviewCount, reviews]
+      properties:
+        place: { $ref: "#/components/schemas/Place" }
+        averageRating: { type: [number, "null"] }
+        reviewCount: { type: integer }
+        reviews:
+          type: array
+          items: { $ref: "#/components/schemas/Review" }
+    ReviewInput:
+      type: object
+      required: [rating, body, objectPaths]
+      properties:
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        body: { type: string, minLength: 1, maxLength: 2000 }
+        objectPaths:
+          type: array
+          maxItems: 3
+          items: { type: string }
+    AdminPlace:
+      allOf:
+        - $ref: "#/components/schemas/Place"
+        - type: object
+          required: [reviewCount]
+          properties:
+            reviewCount: { type: integer }
+    PlaceUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1 }
+        area: { type: string, minLength: 1 }
+        headline: { type: string, minLength: 1 }
+        categories:
+          type: array
+          items: { type: string }
+        budget: { type: string }
+        description: { type: string }
+        hours: { type: string }
+        bestTime: { type: string }
+        entryFee: { type: string }
+        gettingThere: { type: string }
+        thingsToDo:
+          type: array
+          items: { $ref: "#/components/schemas/PlaceTip" }
+        latitude: { type: number }
+        longitude: { type: number }
+        image: { type: string }
+        imagePosition: { type: [string, "null"] }
+    VerificationInput:
+      type: object
+      required: [verified]
+      properties:
+        verified: { type: boolean }
+    ReviewModerationInput:
+      type: object
+      required: [action]
+      properties:
+        action: { type: string, enum: [check, hide, remove] }
+    AdminReview:
+      allOf:
+        - $ref: "#/components/schemas/Review"
+

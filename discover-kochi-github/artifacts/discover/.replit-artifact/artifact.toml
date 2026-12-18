@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Discover"
+description = "A responsive interactive demo for discovering local Kerala experiences, exploring destinations and saving favourites, with sample community moderation."
+version = "1.0.0"
+id = "artifacts/discover"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20180
+
+[services.development]
+run = "pnpm --filter @workspace/discover run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/discover", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/discover/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20180"
+BASE_PATH = "/"

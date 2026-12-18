@@ -1,0 +1,160 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Space+Mono:wght@400;700&display=swap');
+
+.discover-ui {
+  --ink: #263c35;
+  --muted: #77877e;
+  --paper: #f4f2e9;
+  --surface: #fffdf6;
+  --line: #dfdfd2;
+  --leaf: #355f4b;
+  --leaf-dark: #244b3b;
+  --lime: #d7e57d;
+  --coral: #e67456;
+  --sand: #e9dfc8;
+  min-height: 100dvh;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  overflow-x: hidden;
+  position: relative;
+}
+.discover-ui * { box-sizing: border-box; }
+.discover-ui button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+.discover-ui .d-shell { width: min(100%, 520px); min-height: 100dvh; margin: 0 auto; padding: 0 19px 96px; }
+.discover-ui .d-topline { display:flex; align-items:center; justify-content:space-between; padding: 17px 1px 14px; }
+.discover-ui .d-brand { font-family:'Fraunces',serif; font-size:26px; letter-spacing:-1.2px; line-height:1; color:var(--leaf-dark); }
+.discover-ui .d-brand em { font-style:normal; color:var(--coral); }
+.discover-ui .d-kicker { font-family:'Space Mono',monospace; text-transform:uppercase; letter-spacing:.09em; font-size:9px; color:var(--muted); }
+.discover-ui .d-icon-btn { width:39px; height:39px; display:grid; place-items:center; border-radius:50%; background:#e9e9dc; color:var(--leaf); transition:transform .2s, background .2s; }
+.discover-ui .d-icon-btn:active,.discover-ui .d-btn:active,.discover-ui .d-chip:active { transform:scale(.96); }
+.discover-ui .d-section-head { display:flex; align-items:end; justify-content:space-between; margin: 20px 0 11px; }
+.discover-ui .d-section-head h2 { margin:0; font:600 20px/1.12 'Fraunces',serif; letter-spacing:-.45px; }
+.discover-ui .d-section-head p { margin:5px 0 0; color:var(--muted); font-size:11px; }
+.discover-ui .d-location { display:flex; align-items:center; gap:10px; border:1px solid var(--line); background:var(--surface); border-radius:15px; padding:10px 12px; }
+.discover-ui .d-pin { width:32px;height:32px; display:grid;place-items:center;border-radius:11px;background:#e9efd8;color:var(--leaf); }
+.discover-ui .d-location strong { display:block; font-size:13px; }
+.discover-ui .d-location small { color:var(--muted); font-size:10px; display:block; margin-top:1px; }
+.discover-ui .d-scope { margin-left:auto; background:#edf0e3; color:var(--leaf); border-radius:20px; display:flex; padding:3px; }
+.discover-ui .d-scope button { padding:6px 8px; border-radius:20px; background:transparent; color:#66766a; font-size:9px; }
+.discover-ui .d-scope button.active { background:var(--leaf); color:white; }
+.discover-ui .d-cats { display:flex; gap:7px; overflow:auto; scrollbar-width:none; padding:1px 0 5px; margin-right:-19px; padding-right:19px; }
+.discover-ui .d-cats::-webkit-scrollbar {display:none}
+.discover-ui .d-chip { white-space:nowrap; border:1px solid var(--line)!important; background:var(--surface); padding:8px 11px; border-radius:20px; font-size:10px; transition:all .2s; }
+.discover-ui .d-chip.active { color:var(--surface); background:var(--leaf); border-color:var(--leaf)!important; }
+.discover-ui .d-radius { display:flex; align-items:center; gap:9px; margin-top:12px; }
+.discover-ui .d-radius-label { font-size:10px; color:var(--muted); }
+.discover-ui .d-radius input { accent-color:var(--leaf); flex:1; height:3px; }
+.discover-ui .d-radius strong { font:700 10px 'Space Mono',monospace; color:var(--leaf); width:40px; text-align:right; }
+.discover-ui .d-feature { display:block; width:100%; position:relative; overflow:hidden; border-radius:19px; height:176px; background:#82917a; color:white; margin:15px 0 18px; isolation:isolate; text-align:left; }
+.discover-ui .d-feature-image { position:absolute; z-index:0; inset:0; width:100%;height:100%;object-fit:cover;object-position:center 48%; transition:transform .5s; }
+.discover-ui .d-feature:before { content:''; position:absolute; inset:0; z-index:1; background:linear-gradient(90deg,rgba(20,49,40,.79),rgba(20,49,40,.18) 85%); }
+.discover-ui .d-feature:hover .d-feature-image { transform:scale(1.03); }
+.discover-ui .d-feature-content { position:absolute; z-index:2; inset:auto 16px 15px; }
+.discover-ui .d-feature .d-kicker { color:#e6edbd; }
+.discover-ui .d-feature h2 { font:600 23px/1.02 'Fraunces',serif; margin:5px 0 6px; letter-spacing:-.5px; max-width:245px; }
+.discover-ui .d-feature p { margin:0; color:#f2f0e5; font-size:10px; }
+.discover-ui .d-feature-tag { position:absolute; z-index:2; top:12px; left:13px; border-radius:12px; background:var(--lime); color:var(--leaf-dark); padding:6px 9px; font:700 9px 'Space Mono',monospace; text-transform:uppercase; }
+.discover-ui .d-feature-arrow { position:absolute; z-index:2; right:14px; bottom:15px; border:1px solid #ffffff80; width:32px;height:32px; display:grid;place-items:center;border-radius:50%; color:white; }
+.discover-ui .d-card-list { display:grid; gap:9px; }
+.discover-ui .d-place-card { display:grid; grid-template-columns:94px 1fr; gap:12px; padding:8px; border-radius:15px; background:var(--surface); border:1px solid #e7e5da; color:inherit; text-decoration:none; transition:transform .2s, box-shadow .2s; }
+.discover-ui .d-place-card:hover { transform:translateY(-2px); box-shadow:0 8px 18px #344f3c11; }
+.discover-ui .d-place-img { width:94px; height:90px; border-radius:10px; object-fit:cover; background:#d7dfd0; }
+.discover-ui .d-place-copy { min-width:0; padding:2px 1px 0 0; display:flex; flex-direction:column; }
+.discover-ui .d-place-top { display:flex; align-items:center; justify-content:space-between; gap:4px; }
+.discover-ui .d-place-copy h3 { font:600 15px/1.1 'Fraunces',serif; margin:0; }
+.discover-ui .d-rate { display:flex; align-items:center; gap:3px; font:700 9px 'Space Mono',monospace; white-space:nowrap; }
+.discover-ui .d-rate svg { color:var(--coral); }
+.discover-ui .d-place-copy p { margin:5px 0 7px; color:var(--muted); font-size:10px; }
+.discover-ui .d-card-meta { display:flex; align-items:center; gap:5px; margin-top:auto; font-size:9px; color:#687970; }
+.discover-ui .d-status { display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border-radius:10px;background:#e8f0de;color:#3d694d;font:700 8px 'Space Mono',monospace; }
+.discover-ui .d-status.community { background:#f5e9d5;color:#9b633c; }
+.discover-ui .d-event { position:relative; margin:15px 0; padding:13px; border-radius:16px; background:#ede3ce; display:flex; gap:12px; align-items:center; }
+.discover-ui .d-event-date { flex:0 0 44px; height:49px; background:var(--coral); color:#fffaf0; display:grid; place-content:center; text-align:center; border-radius:11px; }
+.discover-ui .d-event-date b { font:700 15px 'Space Mono',monospace; line-height:1; }
+.discover-ui .d-event-date span { font:700 8px 'Space Mono',monospace; text-transform:uppercase; margin-top:4px; }
+.discover-ui .d-event h3 { font:600 14px 'Fraunces',serif; margin:0; }
+.discover-ui .d-event p { margin:4px 0 0; color:#6d786b; font-size:9px; }
+.discover-ui .d-note { font:9px 'Space Mono',monospace; color:#867c66; margin-top:8px; }
+.discover-ui .d-surprise { display:flex;align-items:center;justify-content:center; gap:9px; width:100%; padding:14px; border-radius:14px; color:#f7f3e7; background:var(--leaf); font-weight:700; letter-spacing:.01em; margin:15px 0 6px; box-shadow:0 5px 0 #244b3b22; transition:transform .2s,background .2s; }
+.discover-ui .d-surprise:hover { background:var(--leaf-dark); transform:translateY(-1px); }
+.discover-ui .d-bottom { position:fixed; z-index:10; left:50%; bottom:0; transform:translateX(-50%); width:min(100%,520px); padding:9px 21px calc(9px + env(safe-area-inset-bottom)); display:flex; justify-content:space-around; background:#f4f2e9ed; border-top:1px solid #deded1; backdrop-filter:blur(12px); }
+.discover-ui .d-bottom a { color:#839087; text-decoration:none; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:8px; }
+.discover-ui .d-bottom a.active { color:var(--leaf); font-weight:700; }
+.discover-ui .d-bottom svg { width:18px;height:18px; }
+.discover-ui .d-toast { position:fixed; z-index:20; bottom:78px; left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 36px); padding:10px 14px; background:var(--leaf-dark); color:#f7f3e7; border-radius:20px; box-shadow:0 6px 20px #1f392b33; font-size:11px; animation:d-rise .25s ease-out; }
+@keyframes d-rise {from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* Destination */
+.discover-ui .d-detail-hero { height:300px; margin:0 -19px; position:relative; overflow:hidden; color:white; }
+.discover-ui .d-detail-hero:before {content:'';position:absolute;inset:0;background:linear-gradient(180deg,#18291c39 0%,transparent 34%,#18291cbb 100%),url('/__mockup/images/fort-kochi-street.jpg') center/cover;}
+.discover-ui .d-hero-nav {position:absolute;top:13px;left:19px;right:19px;display:flex;justify-content:space-between}
+.discover-ui .d-hero-nav .d-icon-btn {background:#f6f1e7e8}
+.discover-ui .d-detail-title {position:absolute;left:21px;bottom:20px;right:18px}
+.discover-ui .d-detail-title h1 {font:600 33px/.98 'Fraunces',serif;letter-spacing:-1px;margin:8px 0}
+.discover-ui .d-detail-title p {margin:0;font-size:11px;color:#f4eddd}
+.discover-ui .d-detail-main { padding-top:15px; }
+.discover-ui .d-verify-row {display:flex;align-items:center;gap:7px;font-size:10px;color:var(--leaf);font-weight:700}
+.discover-ui .d-verify-row small {margin-left:auto;color:var(--muted);font:9px 'Space Mono',monospace}
+.discover-ui .d-summary {margin:10px 0 14px;font-size:12px;line-height:1.55;color:#54655b}
+.discover-ui .d-actions {display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.discover-ui .d-action {padding:10px 5px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line)!important;background:var(--surface);border-radius:11px;font-size:10px;font-weight:700;transition:background .2s,transform .2s}
+.discover-ui .d-action.primary {background:var(--leaf);border-color:var(--leaf)!important;color:white}
+.discover-ui .d-info-grid {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.discover-ui .d-info {padding:10px 11px;background:#e9e9dc;border-radius:12px}
+.discover-ui .d-info span {display:block;color:#78847a;font:8px 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.06em}
+.discover-ui .d-info b {display:block;margin-top:5px;font-size:11px}
+.discover-ui .d-detail-section {border-top:1px solid var(--line);padding:13px 0 2px;margin-top:12px}
+.discover-ui .d-detail-section h2 {font:600 18px 'Fraunces',serif;margin:0 0 10px}
+.discover-ui .d-things {display:flex;gap:7px;overflow:auto;margin-right:-19px;padding:0 19px 5px 0;scrollbar-width:none}
+.discover-ui .d-thing {flex:0 0 135px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px}
+.discover-ui .d-thing b {font:600 12px 'Fraunces',serif;display:block}
+.discover-ui .d-thing span {font-size:9px;color:var(--muted);display:block;margin-top:5px;line-height:1.35}
+.discover-ui .d-reels {display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.discover-ui .d-reel {height:112px;border-radius:13px;position:relative;overflow:hidden;color:white;padding:9px;display:flex;align-items:end;background:#687e61}
+.discover-ui .d-reel:before {content:'';position:absolute;inset:0;background:linear-gradient(0deg,#172b20bb,transparent 70%),url('/__mockup/images/kochi-fishing-nets.jpg') center/cover}
+.discover-ui .d-reel:nth-child(2):before {background:linear-gradient(0deg,#172b20bb,transparent 70%),url('/__mockup/images/kerala-meal.jpg') center/cover}
+.discover-ui .d-reel span {z-index:1;font-size:10px;font-weight:700}
+.discover-ui .d-reel i {position:absolute;z-index:1;right:8px;top:8px;width:25px;height:25px;border-radius:50%;background:#f5f2e9dd;color:var(--leaf);display:grid;place-items:center;font-style:normal}
+.discover-ui .d-review {background:var(--surface);padding:12px;border:1px solid var(--line);border-radius:13px;margin-bottom:15px}
+.discover-ui .d-review-head {display:flex;align-items:center;gap:8px}
+.discover-ui .d-initial {width:29px;height:29px;display:grid;place-items:center;background:#e7d5b7;color:#805b3f;border-radius:50%;font:700 10px 'Space Mono',monospace}
+.discover-ui .d-review-head b {font-size:10px}
+.discover-ui .d-review-head small {display:block;color:var(--muted);font-size:9px;margin-top:2px}
+.discover-ui .d-review p {font-size:10px;line-height:1.5;color:#596a60;margin:9px 0 0}
+
+/* Moderation */
+.discover-ui .d-mod-intro {background:var(--leaf);color:#f5f0e2;border-radius:17px;padding:15px;margin:13px 0 17px;position:relative;overflow:hidden}
+.discover-ui .d-mod-intro:after {content:'FIELD NOTES';position:absolute;right:-2px;bottom:-9px;color:#ffffff0b;font:700 28px 'Space Mono',monospace;transform:rotate(-8deg)}
+.discover-ui .d-mod-intro .d-kicker {color:var(--lime)}
+.discover-ui .d-mod-intro h1 {font:600 24px/1.02 'Fraunces',serif;margin:7px 0 6px;max-width:260px}
+.discover-ui .d-mod-intro p {font-size:10px;line-height:1.45;color:#e4e9d8;margin:0;max-width:285px}
+.discover-ui .d-mod-tabs {display:flex;gap:7px;padding-bottom:11px;border-bottom:1px solid var(--line)}
+.discover-ui .d-mod-tabs button {border:1px solid var(--line);background:var(--surface);padding:8px 11px;border-radius:20px;font-size:10px;color:var(--muted)}
+.discover-ui .d-mod-tabs button.active {background:var(--leaf);border-color:var(--leaf);color:white}
+.discover-ui .d-count {font:700 9px 'Space Mono',monospace;background:#efe4cb;color:#8d6743;border-radius:15px;padding:3px 5px;margin-left:3px}
+.discover-ui .d-queue-card {margin-top:11px;background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:10px}
+.discover-ui .d-queue-photo {height:116px;border-radius:10px;background:center/cover url('/__mockup/images/kerala-meal.jpg');position:relative;margin-bottom:10px}
+.discover-ui .d-queue-card:nth-of-type(2) .d-queue-photo {background-image:url('/__mockup/images/fort-kochi-street.jpg')}
+.discover-ui .d-photo-label {position:absolute;top:8px;left:8px;background:#fffdf2e8;color:var(--leaf);padding:5px 7px;border-radius:10px;font:700 8px 'Space Mono',monospace;text-transform:uppercase}
+.discover-ui .d-queue-card h3 {font:600 16px 'Fraunces',serif;margin:0 0 4px}
+.discover-ui .d-queue-card p {font-size:10px;color:var(--muted);line-height:1.45;margin:0 0 9px}
+.discover-ui .d-submitter {display:flex;align-items:center;gap:7px;padding:7px 0 9px;border-top:1px solid #eeede4;color:#64746a;font-size:9px}
+.discover-ui .d-submitter .d-initial {width:23px;height:23px}
+.discover-ui .d-queue-actions {display:grid;grid-template-columns:1.05fr .85fr .8fr;gap:6px}
+.discover-ui .d-queue-actions button {font-size:9px;padding:8px 3px;border:1px solid var(--line)!important;background:#f4f2e9;border-radius:9px;font-weight:700}
+.discover-ui .d-queue-actions button:first-child {background:var(--leaf);border-color:var(--leaf)!important;color:white}
+.discover-ui .d-queue-actions button:last-child {color:#b55f4b}
+.discover-ui .d-demo-callout {margin:15px 0 4px;border-left:3px solid var(--coral);padding:9px 10px;background:#f2e7d7;color:#776952;font-size:9px;line-height:1.45}
+.discover-ui .d-mod-footer {margin:14px 0;color:#8a9289;text-align:center;font:8px 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.05em}
+
+@media (min-width:700px) {
+  .discover-ui {min-height:100dvh}
+  .discover-ui .d-shell {padding-left:25px;padding-right:25px}
+}
+@media (max-width:360px) {
+  .discover-ui .d-shell {padding-left:14px;padding-right:14px}
+  .discover-ui .d-location {gap:7px;padding:9px}
+  .discover-ui .d-scope button {padding:6px}
+  .discover-ui .d-detail-hero {margin:0 -14px}
+}
